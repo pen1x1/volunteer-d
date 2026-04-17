@@ -1,0 +1,27 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from app.application.common.exceptions import ApplicationError
+from app.core import settings
+from app.core.logging import configure_logging
+from app.persist import engine
+from app.presentation.api.errors import application_error_handler, http_exception_handler, unhandled_exception_handler, validation_exception_handler
+from app.presentation.api.middleware import RequestIdMiddleware
+configure_logging(settings.LOG_LEVEL)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.connect() as conn:
+        await conn.execute(text("SELECT 1"))
+    yield
+app = FastAPI(title="Volunteer Platform API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(RequestIdMiddleware)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_exception_handler(ApplicationError, application_error_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(Exception, unhandled_exception_handler)
+@app.get("/health")
+async def healthcheck() -> dict[str, str]:
+    return {"status": "ok", "database": "ok"}
