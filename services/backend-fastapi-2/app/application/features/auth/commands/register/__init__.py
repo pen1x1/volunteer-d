@@ -1,0 +1,2 @@
+from app.application.features.auth.commands.register.register_command import RegisterCommand
+from app.application.features.auth.commands.register.register_command_handler import RegisterCommandHandler

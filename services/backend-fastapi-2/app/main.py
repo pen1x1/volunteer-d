@@ -9,6 +9,7 @@ from app.core.logging import configure_logging
 from app.persist import engine
 from app.presentation.api.errors import application_error_handler, http_exception_handler, unhandled_exception_handler, validation_exception_handler
 from app.presentation.api.middleware import RequestIdMiddleware
+from app.presentation.api.routers.auth import router as auth_router
 configure_logging(settings.LOG_LEVEL)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,3 +26,4 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 @app.get("/health")
 async def healthcheck() -> dict[str, str]:
     return {"status": "ok", "database": "ok"}
+app.include_router(auth_router)
