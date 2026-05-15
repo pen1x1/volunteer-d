@@ -10,6 +10,7 @@ from app.persist import engine
 from app.presentation.api.errors import application_error_handler, http_exception_handler, unhandled_exception_handler, validation_exception_handler
 from app.presentation.api.middleware import RequestIdMiddleware
 from app.presentation.api.routers.admin import router as admin_router
+from app.presentation.api.routers.ai import router as ai_router
 from app.presentation.api.routers.auth import router as auth_router
 from app.presentation.api.routers.complaints import router as complaints_router
 from app.presentation.api.routers.map_objects import router as map_objects_router
@@ -37,3 +38,4 @@ app.include_router(map_objects_router)
 app.include_router(complaints_router)
 app.include_router(tasks_router)
 app.include_router(admin_router)
+app.include_router(ai_router)
